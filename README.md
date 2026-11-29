@@ -88,6 +88,10 @@ Nothing is downloaded to build. `init` builds the desktop image the first time: 
 downloads the Debian base system and the desktop packages (Xvfb, openbox, tint2, Firefox
 ESR), a few hundred MB, in about ten minutes.
 
+Without building: each [release](https://github.com/JustVugg/bunshin/releases) has an
+archive with both programs, statically linked for x86-64 Linux. Unpack it, copy `bunshin`
+and `bunshin-vmm` into the same directory on your `PATH`, and start from `bunshin doctor`.
+
 <p align="center">
   <img src="docs/media/desktop.gif" alt="One desktop driven by commands: an address typed, a page loaded and scrolled" width="640">
 </p>
