@@ -87,6 +87,10 @@ Per compilare non si scarica nulla. La prima volta `init` costruisce l'immagine 
 scarica il sistema Debian di base e i pacchetti (Xvfb, openbox, tint2, Firefox ESR), qualche
 centinaio di MB, in circa dieci minuti.
 
+Senza compilare: ogni [release](https://github.com/JustVugg/bunshin/releases) ha un
+archivio con i due programmi, collegati staticamente per Linux x86-64. Scompattalo, copia
+`bunshin` e `bunshin-vmm` nella stessa cartella del tuo `PATH` e parti da `bunshin doctor`.
+
 <p align="center">
   <img src="docs/media/desktop.gif" alt="Un desktop guidato da comandi: un indirizzo scritto, una pagina caricata e fatta scorrere" width="640">
 </p>

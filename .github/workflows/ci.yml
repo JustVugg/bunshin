@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build
+        run: make all
+      - name: Unit tests
+        run: make test
+      - name: Fuzz the device code
+        run: make fuzz
+      - name: Release archive builds
+        run: make release
+
+  # Tells us whether this runner could boot real desktops. It never blocks a merge: the
+  # full integration test needs KVM and a guest kernel, which a hosted runner may not have.
+  kvm-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Let the runner user open /dev/kvm
+        run: |
+          ls -l /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: make all
+      - name: Doctor
+        run: build/bunshin doctor || echo "::notice::this runner cannot boot desktops as it is (see the lines above)"
