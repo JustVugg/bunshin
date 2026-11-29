@@ -29,18 +29,27 @@ type App struct {
 
 	command string   // what to run in the terminal
 	target  string   // connection made by writing a file, or ""
-	setup   string   // shell line that registers the MCP server with the agent's own command; %s is our binary
+	setup   string   // shell lines that register the MCP server with the agent's own command; {exe} is our binary
 	skills  []string // extra directories, under the home, where this agent reads skills
 }
 
 func apps() []App {
 	return []App{
 		{ID: "claude", Name: "Claude Code", command: "claude",
-			setup: `claude mcp get bunshin >/dev/null 2>&1 || claude mcp add --scope user bunshin -- %s mcp`, skills: []string{".claude/skills"}},
+			setup: `claude mcp get bunshin >/dev/null 2>&1 || claude mcp add --scope user bunshin -- {exe} mcp`, skills: []string{".claude/skills"}},
 		{ID: "codex", Name: "Codex", command: "codex", target: "codex"},
 		{ID: "pi", Name: "pi", command: "pi", target: "pi"},
 		{ID: "hermes", Name: "Hermes", command: "hermes",
-			setup: `hermes mcp list 2>/dev/null | grep -q bunshin || hermes mcp add bunshin --command %s --args mcp`, skills: []string{".hermes/skills"}},
+			// Hermes only speaks MCP when it was installed with that extra. Without it,
+			// "mcp add" stops on a question nobody asked for, so look before asking.
+			setup: `hp=$(sed -n '1s/^#! *//p' "$(command -v hermes)" 2>/dev/null | cut -d' ' -f1)
+case "$hp" in *python*) "$hp" -c 'import mcp' 2>/dev/null || nomcp=1 ;; esac
+if [ -n "$nomcp" ]; then
+	printf 'bunshin  this Hermes was installed without MCP support, so it cannot load the desktop tools.\n'
+	printf "         To add it: pip install 'hermes-agent[mcp]'. Until then Hermes can use the bunshin command through the skill.\n"
+else
+	hermes mcp list 2>/dev/null | grep -q bunshin || hermes mcp add bunshin --command {exe} --args mcp
+fi`, skills: []string{".hermes/skills"}},
 		{ID: "openclaw", Name: "OpenClaw", command: "openclaw tui", skills: []string{".openclaw/skills"}},
 		{ID: "opencode", Name: "OpenCode", command: "opencode", target: "opencode"},
 		{ID: "gemini", Name: "Gemini CLI", command: "gemini", target: "gemini"},
@@ -121,6 +130,12 @@ func Launch(id string) (string, error) {
 	}
 	home, _ := os.UserHomeDir()
 
+	// Under WSL a command found on the Windows disk is a Windows program: it needs the
+	// Windows Node, the Windows configuration and a Windows prompt.
+	if win := windowsHome(); win != "" && strings.HasPrefix(app.Path, "/mnt/") {
+		return launchWindows(app, win)
+	}
+
 	var notes []string
 	if app.target != "" {
 		if t, err := Find(app.target); err == nil {
@@ -152,10 +167,12 @@ func Launch(id string) (string, error) {
 	fmt.Fprintf(&b, "export PATH=%s:\"$PATH\"\ncd %s\n", shellQuote(filepath.Dir(exe)), shellQuote(work))
 	fmt.Fprintf(&b, "printf '\\033[36mbunshin\\033[0m  opening %s with the desktop tools\\n'\n", app.Name)
 	if app.setup != "" {
-		fmt.Fprintf(&b, app.setup+"\n", shellQuote(exe))
+		b.WriteString(strings.ReplaceAll(app.setup, "{exe}", shellQuote(exe)) + "\n")
 	}
 	fmt.Fprintf(&b, "%s\n", app.command)
 	fmt.Fprintf(&b, "printf '\\n\\033[36mbunshin\\033[0m  %s has closed; this terminal stays open.\\n'\n", app.Name)
+	// A shell to stay in: without it the window closes, taking any error message with it.
+	b.WriteString("exec bash -i\n")
 	script := filepath.Join(dir, app.ID+".sh")
 	if err := os.WriteFile(script, []byte(b.String()), 0o700); err != nil {
 		return "", err
@@ -174,7 +191,12 @@ func Launch(id string) (string, error) {
 		}
 		cmd.Dir = "/mnt/c/"
 	} else {
-		for _, t := range [][]string{{"x-terminal-emulator", "-e"}, {"gnome-terminal", "--"}, {"konsole", "-e"}, {"xfce4-terminal", "-x"}, {"xterm", "-e"}} {
+		terms := [][]string{{"x-terminal-emulator", "-e"}, {"gnome-terminal", "--"}, {"ptyxis", "--"}, {"kgx", "-e"}, {"konsole", "-e"},
+			{"xfce4-terminal", "-x"}, {"kitty"}, {"alacritty", "-e"}, {"wezterm", "start", "--"}, {"foot"}, {"xterm", "-e"}}
+		if t := os.Getenv("TERMINAL"); t != "" {
+			terms = append([][]string{{t, "-e"}}, terms...)
+		}
+		for _, t := range terms {
 			if p, err := exec.LookPath(t[0]); err == nil {
 				cmd = exec.Command(p, append(t[1:], "bash", "-lic", inner)...)
 				break
@@ -193,4 +215,49 @@ func Launch(id string) (string, error) {
 		msg += " (" + strings.Join(notes, "; ") + ")"
 	}
 	return msg, nil
+}
+
+// winPath turns /mnt/c/Users/x into C:\Users\x.
+func winPath(p string) string {
+	rest := strings.TrimPrefix(p, "/mnt/")
+	if rest == p || len(rest) < 1 {
+		return p
+	}
+	return strings.ToUpper(rest[:1]) + ":" + strings.ReplaceAll(rest[1:], "/", `\`)
+}
+
+// launchWindows opens an agent that is installed on the Windows side, from WSL. The agent
+// reaches the desktops through wsl.exe, which its own configuration is told to run.
+func launchWindows(app *App, win string) (string, error) {
+	note := "it has no automatic connection yet: add bunshin to it as an MCP server by hand"
+	if app.target != "" {
+		if t, err := Find(app.target + "-windows"); err == nil {
+			if err := t.Connect(); err != nil {
+				note = err.Error()
+			} else {
+				note = ""
+			}
+		}
+	}
+	work := filepath.Join(win, "bunshin-workspace")
+	os.MkdirAll(work, 0o755)
+	title := app.Name + " - bunshin"
+	// cmd /K keeps the window open after the agent ends, error message included.
+	run := append([]string{"cmd.exe", "/K"}, strings.Fields(app.command)...)
+	var cmd *exec.Cmd
+	if wt, err := exec.LookPath("wt.exe"); err == nil {
+		cmd = exec.Command(wt, append([]string{"-w", "0", "new-tab", "--title", title, "-d", winPath(work)}, run...)...)
+	} else {
+		cmd = exec.Command("/mnt/c/Windows/System32/cmd.exe", append([]string{"/C", "start", title, "/D", winPath(work)}, run...)...)
+	}
+	cmd.Dir = "/mnt/c/"
+	if err := cmd.Start(); err != nil {
+		return "", fmt.Errorf("cannot open a terminal: %w", err)
+	}
+	go cmd.Wait()
+	msg := app.Name + " (installed on Windows) is opening in a terminal"
+	if note != "" {
+		return msg + " (" + note + ")", nil
+	}
+	return msg + ", with the bunshin tools", nil
 }

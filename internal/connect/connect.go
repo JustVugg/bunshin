@@ -92,7 +92,9 @@ func Targets() []*Target {
 				Where: filepath.Join(win, "AppData", "Roaming", "Claude", "claude_desktop_config.json")},
 			&Target{ID: "codex-windows", Name: "Codex app (Windows)", windows: true, kind: "toml", Where: filepath.Join(win, ".codex", "config.toml")},
 			&Target{ID: "cursor-windows", Name: "Cursor (Windows)", windows: true, kind: "json", key: "mcpServers", entry: standard,
-				Where: filepath.Join(win, ".cursor", "mcp.json")})
+				Where: filepath.Join(win, ".cursor", "mcp.json")},
+			&Target{ID: "pi-windows", Name: "pi (Windows)", windows: true, kind: "json", key: "mcpServers", entry: standard,
+				Where: filepath.Join(win, ".pi", "agent", "mcp.json")})
 	}
 	for _, t := range list {
 		t.refresh()
