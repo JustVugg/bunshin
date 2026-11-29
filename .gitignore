@@ -1,0 +1,7 @@
+build/
+*.png
+!docs/media/*.png
+*.ext4
+*.tar
+*.tar.gz
+!site/*.png

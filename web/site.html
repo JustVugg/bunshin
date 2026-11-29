@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bunshin: desktops for AI agents, copied in a tenth of a second</title>
+<meta name="description" content="Sandboxed Linux desktops for AI agents on the computer you already own. A new desktop is a live copy of a running one, ready in a tenth of a second. MCP tools and a live console included.">
+<meta property="og:title" content="bunshin">
+<meta property="og:description" content="Linux desktops for AI agents, on your own computer. A new one in a tenth of a second, MCP tools, a live console.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,{{FAVICON}}">
+<script>
+(function(){try{var s=localStorage.getItem('bunshin_theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;
+document.documentElement.setAttribute('data-theme',s?s:(d?'dark':'light'))}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg:#ffffff;--soft:#f6f6f7;--line:#e6e6ea;--line-2:#d4d4da;--ink:#09090b;--ink-2:#52525b;--ink-3:#8b8b94;
+  --primary:#09090b;--primary-ink:#fafafa;--run:#12925b;--act:#b45309;--you:#6d4fd8;--code:#0c0c0e;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+}
+[data-theme="dark"]{
+  --bg:#09090b;--soft:#0f0f11;--line:#222226;--line-2:#2f2f35;--ink:#fafafa;--ink-2:#a1a1aa;--ink-3:#6b6b74;
+  --primary:#fafafa;--primary-ink:#09090b;--run:#3ecf8e;--act:#f5a524;--you:#a78bfa;--code:#0f0f11;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--font);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+.wrap{max-width:72rem;margin:0 auto;padding:0 1.5rem}
+code{font:400 .88em var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+
+header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.hin{display:flex;align-items:center;gap:2rem;height:3.75rem}
+.brand svg{display:block;height:26px;width:auto;fill:var(--ink)}
+.hnav{display:flex;gap:1.6rem;font-size:.92rem;color:var(--ink-2)}
+.hnav a:hover{color:var(--ink)}
+.hright{display:flex;align-items:center;gap:.5rem;margin-left:auto}
+.btn{display:inline-flex;align-items:center;gap:.5rem;height:2.25rem;padding:0 .95rem;border-radius:.6rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 .9rem var(--font);cursor:pointer}
+.btn:hover{border-color:var(--line-2);background:var(--soft)}
+.btn.p{background:var(--primary);color:var(--primary-ink);border-color:transparent}
+.btn.p:hover{opacity:.88;background:var(--primary)}
+.btn.big{height:2.9rem;padding:0 1.35rem;font-size:1rem;border-radius:.75rem}
+
+.hero{padding:5.5rem 0 3rem;text-align:center}
+.pill{display:inline-flex;align-items:center;gap:.5rem;font-size:.82rem;color:var(--ink-2);border:1px solid var(--line);border-radius:999px;padding:.3rem .85rem;margin-bottom:1.7rem}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--run)}
+.hero h1{font-size:clamp(2.5rem,6.2vw,4.6rem);line-height:1.02;font-weight:650;letter-spacing:-.045em;max-width:16ch;margin:0 auto 1.4rem;text-wrap:balance}
+.hero .sub{font-size:1.2rem;color:var(--ink-2);max-width:40rem;margin:0 auto 2.2rem;text-wrap:pretty}
+.cta{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
+.shot{margin:3.5rem auto 0;max-width:68rem;border:1px solid var(--line-2);border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(9,9,11,.16);background:#09090b}
+[data-theme="dark"] .shot{box-shadow:0 30px 90px rgba(0,0,0,.7)}
+.shot img{display:block;width:100%;height:auto}
+.cap{margin-top:.9rem;font-size:.86rem;color:var(--ink-3)}
+
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:4.5rem 0 0}
+.fact{background:var(--bg);padding:1.5rem 1.4rem}
+.fact b{display:block;font-size:2rem;font-weight:650;letter-spacing:-.04em;line-height:1.1}
+.fact span{display:block;margin-top:.35rem;font-size:.9rem;color:var(--ink-2)}
+
+section{padding:6rem 0 0;scroll-margin-top:4rem}
+.eyebrow{font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:.8rem}
+h2{font-size:clamp(1.9rem,3.6vw,2.7rem);font-weight:650;letter-spacing:-.035em;line-height:1.1;max-width:22ch;margin-bottom:1rem;text-wrap:balance}
+.lead{font-size:1.1rem;color:var(--ink-2);max-width:42rem;margin-bottom:2.6rem;text-wrap:pretty}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
+.cardx{border:1px solid var(--line);border-radius:14px;padding:1.6rem 1.6rem 1.7rem;background:var(--bg)}
+.cardx .n{font:500 .78rem var(--mono);color:var(--ink-3)}
+.cardx h3{font-size:1.15rem;font-weight:600;letter-spacing:-.015em;margin:.5rem 0 .5rem}
+.cardx p{color:var(--ink-2);font-size:.97rem}
+.list{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:15rem 1fr;gap:2rem;padding:1.05rem 0;border-bottom:1px solid var(--line);font-size:.98rem}
+.row b{font-weight:600}
+.row span{color:var(--ink-2)}
+.bars{display:grid;gap:.6rem;margin-bottom:2.4rem}
+.bars h3{font-size:.95rem;font-weight:600;margin-bottom:.2rem}
+.bar{display:grid;grid-template-columns:13rem 1fr 8.5rem;align-items:center;gap:1.1rem;font-size:.93rem}
+.bar .t{height:10px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+.bar .t i{display:block;height:100%;min-width:6px;border-radius:999px;background:var(--ink)}
+.bar .t.l i{background:var(--ink-3)}
+.bar .v{text-align:right;font:400 .86rem var(--mono);color:var(--ink-2);white-space:nowrap}
+.note{font-size:.86rem;color:var(--ink-3);max-width:46rem}
+.tools{display:flex;flex-wrap:wrap;gap:.4rem}
+.tools span{font:400 .82rem var(--mono);border:1px solid var(--line);border-radius:999px;padding:.28rem .75rem;color:var(--ink-2)}
+.code{background:var(--code);color:#e4e4e7;border:1px solid #222226;border-radius:14px;padding:1.3rem 1.5rem;font:400 .86rem/1.85 var(--mono);overflow-x:auto}
+.code pre{white-space:pre}
+.code .c{color:#6b6b74}.code .k{color:#fafafa;font-weight:500}
+footer{margin-top:7rem;border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--ink-3);font-size:.9rem}
+.fin{display:flex;gap:1.6rem;align-items:center;flex-wrap:wrap}
+.fin svg{height:22px;width:auto;fill:var(--ink)}
+.fin a:hover{color:var(--ink)}
+@media (max-width:820px){.hnav{display:none}.facts{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr}.row{grid-template-columns:1fr;gap:.2rem}.bar{grid-template-columns:8.5rem 1fr 6.5rem;font-size:.85rem}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap hin">
+  <a class="brand" href="#top" aria-label="bunshin">{{LOGO}}</a>
+  <nav class="hnav"><a href="#how">How it works</a><a href="#box">Features</a><a href="#numbers">Numbers</a><a href="#security">Security</a><a href="#start">Quick start</a></nav>
+  <div class="hright">
+    <button class="btn" id="theme" aria-label="Switch between light and dark">Dark</button>
+    <a class="btn p" href="https://github.com/JustVugg/bunshin">GitHub</a>
+  </div>
+</div></header>
+
+<main id="top" class="wrap">
+<div class="hero">
+  <div class="pill"><i></i>Open source · Apache-2.0 · Linux and WSL2</div>
+  <h1>Desktops for your agents, copied in a blink.</h1>
+  <p class="sub">bunshin runs sandboxed Linux desktops on the computer you already own, gives any agent the tools to use them, and lets you watch and take over. A new desktop is a live copy of a running one: ready in a tenth of a second.</p>
+  <div class="cta"><a class="btn p big" href="#start">Quick start</a><a class="btn big" href="#how">How it works</a></div>
+  <figure class="shot"><img src="console.png" alt="The bunshin console: three desktops browsing, one with an agent acting on it, a dock of agents at the bottom" width="1440" height="760"></figure>
+  <p class="cap">The console, live. Amber while an agent acts; click a desktop to take control.</p>
+</div>
+
+<div class="facts">
+  <div class="fact"><b>0.1 s</b><span>to create a desktop with Firefox open</span></div>
+  <div class="fact"><b>16 to 38 MB</b><span>of its own memory when just created</span></div>
+  <div class="fact"><b>0.4 s</b><span>to bring back a desktop saved on disk</span></div>
+  <div class="fact"><b>0</b><span>dependencies: C, and Go's standard library</span></div>
+</div>
+
+<section id="how">
+  <p class="eyebrow">How it works</p>
+  <h2>A desktop is a copy, not a boot.</h2>
+  <p class="lead">One template boots once, with its windows open. Every desktop is a live copy of it, made by an engine written for this: a small virtual machine monitor on KVM, in C.</p>
+  <div class="cards">
+    <div class="cardx"><span class="n">01</span><h3>A copy is a fork()</h3><p>The machine's memory is a private mapping of the engine process. To copy a running machine the engine saves the state of its virtual CPUs and forks: the child process <em>is</em> the new machine. It shares every page with its parent and pays only for what it writes.</p></div>
+    <div class="cardx"><span class="n">02</span><h3>The disk is shared memory</h3><p>The disk image is mapped into the guest as persistent memory. Programs are read straight from the host's cache, once for the whole fleet. What a desktop writes stays in pages of its own: no overlay files, no snapshot chains.</p></div>
+    <div class="cardx"><span class="n">03</span><h3>No network card</h3><p>A desktop reaches the outside through a proxy on the host. Every request names its destination, so you decide what a desktop may reach by site name, and your own computer and network stay closed.</p></div>
+    <div class="cardx"><span class="n">04</span><h3>An agent inside, speaking X11</h3><p>The first process of every machine is a small agent built into the engine. It takes screenshots and sends mouse and keyboard by talking to the display server directly: nothing to install in the image, nothing to start for every click.</p></div>
+  </div>
+</section>
+
+<section id="box">
+  <p class="eyebrow">Features</p>
+  <h2>Everything around the desktops.</h2>
+  <p class="lead">The fleet looks after itself, and after the computer it lives on.</p>
+  <div class="list">
+    <div class="row"><b>Open an agent</b><span>A dock in the console starts Claude Code, Codex, pi, Hermes and others in a terminal, already given the tools.</span></div>
+    <div class="row"><b>Take control</b><span>Use your own mouse and keyboard on a desktop. Agents can look but not touch until you give it back.</span></div>
+    <div class="row"><b>Stop and keep</b><span>A desktop saved to a file is back with every window where it was, even after a reboot. Optionally encrypted.</span></div>
+    <div class="row"><b>Memory given back</b><span>What a desktop frees returns to the computer at once; idle desktops are paused; the largest is paused first when memory runs short.</span></div>
+    <div class="row"><b>Sites on approval</b><span>Allow sites by name, or have every new site wait for your yes in the console.</span></div>
+    <div class="row"><b>Images without root</b><span>The desktop image is built from inside a machine: no Docker, no administrator rights.</span></div>
+    <div class="row"><b>Fifteen MCP tools</b><span><span class="tools"><span>create_desktop</span><span>list_desktops</span><span>start_desktop</span><span>pause_desktop</span><span>delete_desktop</span><span>fleet_status</span><span>screenshot</span><span>click</span><span>move_mouse</span><span>drag</span><span>scroll</span><span>type_text</span><span>press_key</span><span>cursor_position</span><span>run_command</span></span></span></div>
+  </div>
+</section>
+
+<section id="numbers">
+  <p class="eyebrow">Numbers</p>
+  <h2>Measured, not promised.</h2>
+  <p class="lead">On a laptop: Intel i7-1355U, 25 GB, WSL2. The desktop is Debian with Firefox, in a machine with 2 GB and 2 CPUs.</p>
+  <div class="bars" role="img" aria-label="Time to get a desktop: 60 to 110 milliseconds for a copy, up to 330 when several are made in a row, 17 seconds to boot one instead.">
+    <h3>Getting one more desktop</h3>
+    <div class="bar"><span>a copy</span><span class="t"><i style="width:1.5%"></i></span><span class="v">60 to 110 ms</span></div>
+    <div class="bar"><span>several in a row</span><span class="t"><i style="width:3%"></i></span><span class="v">up to 330 ms each</span></div>
+    <div class="bar"><span>booting one instead</span><span class="t l"><i style="width:100%"></i></span><span class="v">17 s</span></div>
+  </div>
+  <div class="bars" role="img" aria-label="Memory of a desktop: 16 to 38 megabytes just created, 110 to 150 after a minute idle, about 600 when started again from disk.">
+    <h3>Memory of its own</h3>
+    <div class="bar"><span>just created</span><span class="t"><i style="width:5%"></i></span><span class="v">16 to 38 MB</span></div>
+    <div class="bar"><span>after a minute idle</span><span class="t"><i style="width:24%"></i></span><span class="v">110 to 150 MB</span></div>
+    <div class="bar"><span>started again from disk</span><span class="t l"><i style="width:100%"></i></span><span class="v">about 600 MB</span></div>
+  </div>
+  <p class="note">An idle Firefox keeps working in the background, which is where the memory after a minute comes from. A desktop started again from disk no longer shares memory with the template. The engine alone, on a minimal machine, copies in 32 to 39 ms with its origin stopped for 2 to 3 ms.</p>
+</section>
+
+<section id="security">
+  <p class="eyebrow">Security</p>
+  <h2>What runs in a desktop stays in it.</h2>
+  <p class="lead">A desktop is a hardware virtual machine. The engine that runs it confines itself before the machine starts, so a flaw in it would leave a guest with very little.</p>
+  <div class="list">
+    <div class="row"><b>A confined engine</b><span>A system call filter and Landlock: it cannot start a program, connect to anything, or open a file outside the machines' directory.</span></div>
+    <div class="row"><b>Sealed desktops</b><span>Each desktop sees only its own directory, gets randomness of its own before it runs, and nobody can act on the template.</span></div>
+    <div class="row"><b>A network with a door</b><span>Only web ports, never your computer or private networks, and on request only the sites you approved.</span></div>
+    <div class="row"><b>Secrets stay out</b><span>Agents cannot type things shaped like keys into a desktop; typed text is never logged; saved desktops can be encrypted.</span></div>
+    <div class="row"><b>Said plainly</b><span>The engine is new code, fuzzed and analysed but not yet reviewed by anyone outside. An agent can still be fooled by a page it reads. The full review is in the repository.</span></div>
+  </div>
+</section>
+
+<section id="start">
+  <p class="eyebrow">Quick start</p>
+  <h2>From clone to desktops.</h2>
+  <p class="lead">You need Linux on x86-64 with KVM (bare metal, a cloud machine with nested virtualization, or WSL2), gcc, make and Go.</p>
+  <div class="code"><pre><span class="c"># build the engine and the command line tool</span>
+git clone https://github.com/JustVugg/bunshin && cd bunshin && make && make install
+
+<span class="k">bunshin</span> doctor          <span class="c"># checks KVM, the kernel and the engine</span>
+<span class="k">bunshin</span> init            <span class="c"># builds the desktop image once, then starts the template</span>
+<span class="k">bunshin</span> create a b      <span class="c"># two running desktops</span>
+<span class="k">bunshin</span> key a ctrl+l && bunshin type a "example.com" && bunshin key a Return
+<span class="k">bunshin</span> screenshot a    <span class="c"># writes a.png</span>
+<span class="k">bunshin</span> console         <span class="c"># watch them live, open an agent from the dock</span>
+
+<span class="c"># or connect your agents from a terminal</span>
+<span class="k">bunshin</span> connect claude-code codex pi skill</pre></div>
+</section>
+</main>
+
+<footer><div class="wrap fin">
+  {{MARK}}
+  <span>bunshin · Apache-2.0</span>
+  <a href="https://github.com/JustVugg/bunshin">Source</a>
+  <a href="https://github.com/JustVugg/bunshin/blob/main/docs/design.md">Design notes</a>
+  <a href="https://github.com/JustVugg/bunshin/blob/main/docs/security.md">Security review</a>
+  <span style="margin-left:auto">Press D for dark mode</span>
+</div></footer>
+
+<script>
+const root=document.documentElement,tb=document.getElementById('theme');
+function label(){tb.textContent=root.dataset.theme==='dark'?'Light':'Dark'}
+function flip(){root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('bunshin_theme',root.dataset.theme)}catch(e){}label()}
+tb.onclick=flip;label();
+addEventListener('keydown',e=>{if((e.key==='d'||e.key==='D')&&!e.ctrlKey&&!e.metaKey&&!e.altKey)flip()});
+</script>
+</body>
+</html>

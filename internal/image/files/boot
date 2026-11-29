@@ -1,0 +1,18 @@
+#!/bin/sh
+# bunshin desktop: started by the agent when the machine boots. The template runs this
+# once; desktops are copies of the template and find everything already open.
+export DISPLAY=:1
+Xvfb :1 -screen 0 1280x800x24 -nolisten tcp -ac +extension XTEST >/var/log/xvfb.log 2>&1 &
+i=0
+while [ ! -S /tmp/.X11-unix/X1 ] && [ $i -lt 200 ]; do sleep 0.05; i=$((i + 1)); done
+
+runuser -u agent -- sh -c '
+  cd "$HOME"
+  export DISPLAY=:1 XDG_RUNTIME_DIR=/tmp/runtime-agent
+  export http_proxy=http://127.0.0.1:3128 https_proxy=http://127.0.0.1:3128 no_proxy=localhost,127.0.0.1
+  mkdir -p "$XDG_RUNTIME_DIR" && chmod 700 "$XDG_RUNTIME_DIR"
+  openbox >/tmp/openbox.log 2>&1 &
+  sleep 0.3
+  tint2 >/tmp/tint2.log 2>&1 &
+  firefox-esr --no-remote about:blank >/tmp/firefox.log 2>&1 &
+'
