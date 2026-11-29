@@ -50,7 +50,20 @@ install: all
 	install -d $(PREFIX)/bin
 	install -m 755 $(B)/bunshin-vmm $(B)/bunshin $(PREFIX)/bin/
 
+# The archive attached to a release: both programs, linked statically so they run on any
+# x86-64 Linux whatever its C library, plus the licence files and a checksum.
+VERSION := $(shell sed -n 's/^const version = "\(.*\)"/\1/p' cmd/bunshin/main.go)
+R       := bunshin-$(VERSION)-linux-amd64
+release: $(B)/bunshin-agent
+	rm -rf $(B)/$(R) && mkdir -p $(B)/$(R)
+	$(CC) $(CFLAGS) -static -pthread -DAGENT_PATH='"$(B)/bunshin-agent"' -o $(B)/$(R)/bunshin-vmm $(VMM_SRC) vmm/agent_blob.S
+	strip $(B)/$(R)/bunshin-vmm
+	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 $(GO) build -trimpath -buildvcs=false -ldflags='-s -w' -o $(B)/$(R)/bunshin ./cmd/bunshin
+	cp LICENSE NOTICE THIRD_PARTY_NOTICES.md README.md CHANGELOG.md $(B)/$(R)/
+	tar -C $(B) --sort=name --owner=0 --group=0 --numeric-owner -czf $(B)/$(R).tar.gz $(R)
+	cd $(B) && sha256sum $(R).tar.gz > $(R).tar.gz.sha256
+
 clean:
 	rm -rf $(B)
 
-.PHONY: all test test-integration fuzz pages install clean
+.PHONY: all test test-integration fuzz pages install release clean
